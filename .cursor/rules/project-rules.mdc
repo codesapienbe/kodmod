@@ -1,0 +1,67 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# KodMod Project Rules for Cursor IDE
+
+## Project Overview
+KodMod is a mobile-first web IDE for JavaScript, TypeScript, and Python development, designed to democratize programming for users with only mobile devices.
+
+## Code Style Guidelines
+
+### General Rules
+- Use TypeScript for all new React components
+- Prefer functional components with hooks over class components
+- Follow ESLint and Prettier configurations
+- Use semantic HTML and ARIA attributes for accessibility
+- Keep components under 200 lines when possible
+- Use descriptive variable and function names
+
+### File Organization
+- Components go in `src/components/`
+- Utilities go in `src/lib/`
+- Shared types go in `src/types/`
+- Keep related files grouped together
+- Use index.ts files for clean exports
+
+### State Management
+- Use Zustand for global state
+- Prefer local state with useState for component-specific state
+- Keep state as close to where it's used as possible
+- Avoid prop drilling - use context or global state instead
+
+### Performance
+- Lazy load Monaco Editor and heavy dependencies
+- Use React.memo for expensive components
+- Implement virtual scrolling for large file lists
+- Optimize bundle size - tree shake unused imports
+
+### Mobile-First Development
+- Design for 320px width minimum
+- Use touch-friendly tap targets (44px minimum)
+- Implement swipe gestures for navigation
+- Test on actual mobile devices
+- Consider thumb zones for UI placement
+
+### AI Integration
+- Handle API failures gracefully
+- Implement request throttling
+- Show loading states for AI operations
+- Cache responses when appropriate
+- Validate AI-generated code before applying
+
+## Testing Requirements
+- Write unit tests for utilities
+- Test components with React Testing Library
+- E2E tests for critical user flows
+- Test on multiple mobile browsers
+- Performance testing on low-end devices
+
+## Security
+- Sanitize user inputs
+- Validate AI responses
+- Use CSP headers
+- Implement rate limiting for AI requests
+- Never expose API keys in client code
+

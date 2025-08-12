@@ -1,50 +1,184 @@
-# Welcome to your Expo app 👋
+# KodMod 📱💻
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> A mobile-first IDE that empowers anyone with just a smartphone to build web applications using AI assistance.
 
-## Get started
+## Vision
 
-1. Install dependencies
+KodMod democratizes programming by providing a complete development environment that works entirely on mobile devices. No computer needed - just your phone and creativity.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+### 🚀 Mobile-First Design
 
-   ```bash
-   npx expo start
-   ```
+- Optimized for touch interfaces
+- Swipe navigation between code and preview
+- Thumb-friendly UI elements
+- Works on any screen size
 
-In the output, you'll find options to open the app in a
+### 🤖 AI-Powered Development
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Natural language to code conversion
+- Context-aware suggestions
+- Error fixing assistance
+- Code optimization recommendations
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 💡 Languages Supported
 
-## Get a fresh project
+- **JavaScript** - Modern ES6+ features
+- **TypeScript** - Full type checking
+- **Python** - With Pyodide integration
+- **HTML/CSS** - Complete web stack
 
-When you're ready, run:
+### ⚡ Live Preview
 
-```bash
-npm run reset-project
-```
+- Real-time code execution
+- Instant visual feedback
+- Mobile-responsive testing
+- Debugging capabilities
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Quick Start
 
-## Learn more
+### Prerequisites
 
-To learn more about developing your project with Expo, look at the following resources:
+- Node.js 18+
+- A GPU server for Ollama (optional for local development)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Installation
 
-## Join the community
+Clone the repository
+git clone <https://github.com/yourusername/kodmod.git>
+cd kodmod
 
-Join our community of developers creating universal apps.
+Install dependencies
+npm install
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Start development server
+npm run dev
+
+text
+
+### Setting up AI Backend
+
+1. **Install Ollama** on your server:
+curl -fsSL <https://ollama.ai/install.sh> | sh
+
+2. **Pull the recommended model**:
+ollama pull openai-oss-20b
+
+3. **Start Ollama server**:
+ollama serve
+
+4. **Configure environment** (create `.env.local`):
+VITE_OLLAMA_URL=<http://your-server:11434>
+VITE_OLLAMA_MODEL=openai-oss-20b
+
+## Usage
+
+### Basic Workflow
+
+1. **Open KodMod** on your mobile browser
+2. **Start coding** in the Code screen with Monaco Editor
+3. **Use AI assistance** by typing natural language prompts
+4. **Preview instantly** by swiping to Preview screen
+5. **Iterate and improve** with AI suggestions
+
+### Example Prompts
+
+- "Create a todo app with local storage"
+- "Add a dark mode toggle to this page"
+- "Make this component responsive for mobile"
+- "Fix the TypeScript errors in this code"
+- "Optimize this function for better performance"
+
+### File Management
+
+- Switch between files using tabs
+- Create new files with the + button
+- AI can create and modify multiple files
+- Export your project when ready
+
+## Deployment
+
+### Production Build
+
+npm run build
+npm run preview
+
+### Docker Deployment
+
+Build the image
+docker build -t kodmod .
+
+Run the container
+docker run -p 3000:3000 kodmod
+
+### Kubernetes
+
+kubectl apply -f k8s/
+
+## Architecture
+
+### Frontend Stack
+
+- **React 18** - UI framework
+- **TypeScript** - Type safety
+- **Vite** - Build tool and dev server
+- **Monaco Editor** - Code editing
+- **Zustand** - State management
+
+### AI Integration
+
+- **Ollama** - Local LLM hosting
+- **OpenAI OSS 20B** - Default model
+- **Custom prompts** - Optimized for code generation
+
+### Mobile Optimizations
+
+- Touch-first interactions
+- Responsive grid layouts
+- Swipe gesture support
+- Virtual keyboard handling
+
+## Contributing
+
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+
+### Development Process
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+### Code Style
+
+- Follow the project's ESLint configuration
+- Use Prettier for formatting
+- Write meaningful commit messages
+- Add JSDoc comments for public APIs
+
+## Roadmap
+
+See [TODO.md](TODO.md) for detailed development plans and progress tracking.
+
+## Community
+
+- **Discord**: [Join our community](https://discord.gg/kodmod)
+- **GitHub Discussions**: Share ideas and get help
+- **Twitter**: [@kodmod_ide](https://twitter.com/kodmod_ide)
+
+## License
+
+KodMod is completely free and open-source software licensed under the [MIT License](LICENSE).
+
+## Acknowledgments
+
+- **Monaco Editor** - Microsoft's excellent web editor
+- **Ollama** - Making local AI accessible
+- **React Community** - For the amazing ecosystem
+- **Open Source AI** - For democratizing AI technology
+
+---
+
+**Made with ❤️ for developers everywhere who believe coding should be accessible to all.**

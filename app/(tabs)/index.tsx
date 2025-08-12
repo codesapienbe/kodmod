@@ -1,75 +1,148 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { FileActionsBar } from '@/src/components/FileActionsBar';
+import { FileExplorer } from '@/src/components/FileExplorer';
+import { FindReplaceBar } from '@/src/components/FindReplaceBar';
+import { FormatButton } from '@/src/components/FormatButton';
+import { ImportExportBar } from '@/src/components/ImportExportBar';
+import { SyntaxPanel } from '@/src/components/SyntaxPanel';
+import { createComponentLogger } from '@/src/lib/logger';
+import { useDemoStore } from '@/src/store/demoStore';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { WebView } from 'react-native-webview';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+const logger = createComponentLogger('SinglePageApp');
 
-export default function HomeScreen() {
+function buildPreviewHtml(files: ReturnType<typeof useDemoStore.getState>['files']): string {
+  try {
+    const htmlContent = files['index.html']?.content ?? '<!doctype html><html><body><div id="app"></div></body></html>';
+    const jsContent = files['app.js']?.content ?? '';
+    const cssContent = files['styles.css']?.content ?? '';
+
+    let finalHtml = htmlContent;
+
+    if (cssContent && finalHtml.includes('</head>')) {
+      finalHtml = finalHtml.replace('</head>', `<style>\n${cssContent}\n</style></head>`);
+    }
+
+    if (jsContent && finalHtml.includes('</body>')) {
+      const safeJs = `'use strict';\ntry {\n${jsContent}\n} catch (e) {\n  console.error('Runtime error:', e);\n}`;
+      finalHtml = finalHtml.replace('</body>', `<script>\n${safeJs}\n</script></body>`);
+    }
+
+    return finalHtml;
+  } catch (error) {
+    logger.error('Failed to build preview HTML', { error: String(error) });
+    return '<!doctype html><html><body><pre>Preview error</pre></body></html>';
+  }
+}
+
+export default function SinglePageApp() {
+  const files = useDemoStore((s) => s.files);
+  const activeFile = useDemoStore((s) => s.activeFile);
+  const getActiveFile = useDemoStore((s) => s.getActiveFile);
+  const updateFileContent = useDemoStore((s) => s.updateFileContent);
+
+  const [editorText, setEditorText] = useState(getActiveFile().content);
+
+  useEffect(() => {
+    logger.info('SPA mounted', { platform: Platform.OS });
+    return () => logger.info('SPA unmounted');
+  }, []);
+
+  useEffect(() => {
+    setEditorText(getActiveFile().content);
+  }, [activeFile, getActiveFile]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      updateFileContent(activeFile, editorText);
+    }, 300);
+    return () => clearTimeout(timeout);
+  }, [editorText, activeFile, updateFileContent]);
+
+  const previewHtml = useMemo(() => buildPreviewHtml(files), [files]);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>KodMod</Text>
+        <Text style={styles.subtitle}>Mobile-first IDE (Single Page)</Text>
+      </View>
+
+      <FileExplorer />
+      <FileActionsBar />
+      <FindReplaceBar />
+      <ImportExportBar />
+
+      <View style={styles.editorContainer}>
+        <FormatButton />
+        <TextInput
+          style={styles.editor}
+          multiline
+          value={editorText}
+          onChangeText={setEditorText}
+          autoCorrect={false}
+          autoCapitalize="none"
+          spellCheck={false}
+          accessibilityLabel="Code editor"
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      </View>
+
+      <SyntaxPanel />
+
+      <View style={styles.previewContainer}>
+        <WebView
+          originWhitelist={["*"]}
+          source={{ html: previewHtml }}
+          javaScriptEnabled
+          allowFileAccess={false}
+          setSupportMultipleWindows={false}
+          onContentProcessDidTerminate={() => logger.warn('WebView content process terminated')}
+          onHttpError={(e) => logger.warn('WebView HTTP error', { statusCode: e.nativeEvent.statusCode })}
+          onError={(e) => logger.error('WebView error', { description: e.nativeEvent.description })}
+          style={styles.webview}
+        />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  title: {
+    fontSize: 20,
+    fontWeight: '600',
+  },
+  subtitle: {
+    marginTop: 4,
+    opacity: 0.7,
+  },
+  editorContainer: {
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+  },
+  editor: {
+    minHeight: 160,
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#ccc',
+    padding: 12,
+    fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
+  },
+  previewContainer: {
+    flex: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#ccc',
+  },
+  webview: {
+    flex: 1,
+    backgroundColor: '#fff',
   },
 });
