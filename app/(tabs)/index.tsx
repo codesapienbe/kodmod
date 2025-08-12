@@ -1,3 +1,4 @@
+import { AutocompleteBar } from '@/src/components/AutocompleteBar';
 import { FileActionsBar } from '@/src/components/FileActionsBar';
 import { FileExplorer } from '@/src/components/FileExplorer';
 import { FindReplaceBar } from '@/src/components/FindReplaceBar';
@@ -6,7 +7,7 @@ import { ImportExportBar } from '@/src/components/ImportExportBar';
 import { SyntaxPanel } from '@/src/components/SyntaxPanel';
 import { createComponentLogger } from '@/src/lib/logger';
 import { useDemoStore } from '@/src/store/demoStore';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
@@ -43,6 +44,7 @@ export default function SinglePageApp() {
   const updateFileContent = useDemoStore((s) => s.updateFileContent);
 
   const [editorText, setEditorText] = useState(getActiveFile().content);
+  const editorRef = useRef<TextInput>(null);
 
   useEffect(() => {
     logger.info('SPA mounted', { platform: Platform.OS });
@@ -62,6 +64,19 @@ export default function SinglePageApp() {
 
   const previewHtml = useMemo(() => buildPreviewHtml(files), [files]);
 
+  function insertSnippet(snippet: string) {
+    const input = editorRef.current as any;
+    try {
+      const selection = input?.state?.selection || { start: editorText.length, end: editorText.length };
+      const start = selection.start ?? editorText.length;
+      const end = selection.end ?? start;
+      const next = editorText.slice(0, start) + snippet + editorText.slice(end);
+      setEditorText(next);
+    } catch (error) {
+      setEditorText((t) => t + snippet);
+    }
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -74,9 +89,12 @@ export default function SinglePageApp() {
       <FindReplaceBar />
       <ImportExportBar />
 
+      <AutocompleteBar onInsert={insertSnippet} />
+
       <View style={styles.editorContainer}>
         <FormatButton />
         <TextInput
+          ref={editorRef}
           style={styles.editor}
           multiline
           value={editorText}

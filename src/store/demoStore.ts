@@ -97,16 +97,20 @@ function isValidFilename(filename: string): boolean {
 
 interface DemoState {
   files: FileMap;
+  fileOrder: Array<keyof FileMap>;
   activeFile: keyof FileMap;
   getActiveFile: () => DemoFile;
   updateFileContent: (filename: keyof FileMap, content: string) => void;
   switchFile: (filename: keyof FileMap) => void;
   createFile: (filename: string) => void;
   deleteFile: (filename: keyof FileMap) => void;
+  reorderFile: (fromIndex: number, toIndex: number) => void;
+  replaceAllFiles: (newFiles: FileMap, activeFile?: keyof FileMap) => void;
 }
 
 export const useDemoStore = create<DemoState>((set, get) => ({
   files: initialFiles,
+  fileOrder: Object.keys(initialFiles) as Array<keyof FileMap>,
   activeFile: 'index.html',
   getActiveFile: () => get().files[get().activeFile],
   updateFileContent: (filename, content) => {
@@ -141,28 +145,45 @@ export const useDemoStore = create<DemoState>((set, get) => ({
     const language = inferLanguageFromFilename(trimmed);
     const content = initialContentFor(trimmed);
     const newFile: DemoFile = { name: trimmed, language, content };
-    set((state) => ({ files: { ...state.files, [trimmed]: newFile } }));
+    set((state) => ({
+      files: { ...state.files, [trimmed]: newFile },
+      fileOrder: [...state.fileOrder, trimmed as keyof FileMap],
+      activeFile: trimmed as keyof FileMap,
+    }));
     logger.info('File created', { filename: trimmed, language });
-    // Optionally switch to the new file for immediate editing
-    set({ activeFile: trimmed as keyof FileMap });
   },
   deleteFile: (filename) => {
-    const files = { ...get().files };
-    if (!files[filename]) {
+    const filesCopy = { ...get().files };
+    if (!filesCopy[filename]) {
       logger.warn('Attempted to delete non-existent file', { filename });
       return;
     }
+    const order = [...get().fileOrder].filter((f) => f !== filename);
     // Ensure at least one file remains
-    if (Object.keys(files).length <= 1) {
+    if (order.length === 0) {
       logger.warn('Cannot delete the last remaining file', { filename });
       return;
     }
-    delete files[filename];
-    let nextActive: keyof FileMap = Object.keys(files)[0] as keyof FileMap;
-    if (get().activeFile !== filename) {
-      nextActive = get().activeFile;
-    }
-    set({ files, activeFile: nextActive });
+    delete filesCopy[filename];
+    const nextActive = get().activeFile === filename ? (order[0] as keyof FileMap) : get().activeFile;
+    set({ files: filesCopy, fileOrder: order, activeFile: nextActive });
     logger.info('File deleted', { filename });
+  },
+  reorderFile: (fromIndex, toIndex) => {
+    const order = [...get().fileOrder];
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= order.length || toIndex >= order.length) {
+      logger.warn('Invalid reorder indices', { fromIndex, toIndex });
+      return;
+    }
+    const [moved] = order.splice(fromIndex, 1);
+    order.splice(toIndex, 0, moved);
+    set({ fileOrder: order });
+    logger.info('Files reordered', { fromIndex, toIndex });
+  },
+  replaceAllFiles: (newFiles, activeFile) => {
+    const order = Object.keys(newFiles) as Array<keyof FileMap>;
+    const nextActive = activeFile && newFiles[activeFile] ? activeFile : (order[0] as keyof FileMap);
+    set({ files: newFiles, fileOrder: order, activeFile: nextActive });
+    logger.info('Files replaced', { fileCount: order.length });
   },
 })); 

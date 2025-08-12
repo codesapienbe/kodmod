@@ -33,10 +33,12 @@ Developer notes
 - Integrated `FileExplorer` into `app/(tabs)/demo.tsx` replacing inline tabs.
 
 Security & stability notes
+
 - No external inputs; only interacts with in-memory store.
 - Logging remains sanitized and structured per standards.
 
 Developer notes
+
 - This component is reusable for future file tree/explorer UI.
 
 ## 2025-08-12 - Batch 3: File create/delete UI
@@ -50,10 +52,12 @@ Developer notes
 - Integrated actions bar into `app/(tabs)/demo.tsx` below the file explorer.
 
 Security & stability notes
+
 - Validates filename with strict pattern and length limits.
 - Structured logging for all actions; sensitive data redacted.
 
 Developer notes
+
 - Rename support can be added next as a focused batch.
 
 ## 2025-08-12 - Batch 4: Single-page app consolidation
@@ -63,9 +67,11 @@ Developer notes
 - Left existing files in place but navigation now reflects the single-page design.
 
 Security & stability notes
+
 - Preserved safe `WebView` configuration and structured logging.
 
 Developer notes
+
 - Future batches can remove unused example screens once migration is complete.
 
 ## 2025-08-12 - Batch 5: Remove legacy demo assets
@@ -75,6 +81,7 @@ Developer notes
 - No runtime code depends on these assets.
 
 Verification
+
 - Lint/build expected to pass as navigation now uses only `index`.
 
 Note: TODO.md synchronized after each batch to mark completed tasks (File Explorer, File creation/deletion, filename validation, single-page consolidation cleanup).
@@ -87,13 +94,16 @@ Note: TODO.md synchronized after each batch to mark completed tasks (File Explor
 - Integrated into single-page UI in `app/(tabs)/index.tsx` below file actions.
 
 Security & stability notes
+
 - Escapes user input for regex to prevent unintended patterns.
 - No external I/O; only manipulates in-memory content.
 
 Developer notes
+
 - Next: per-occurrence navigation (Find next/prev) as a focused batch.
 
 TODO sync
+
 - Marked "Find and replace functionality" as completed in `TODO.md`.
 
 ## 2025-08-12 - Batch 7: Syntax panel, Formatting, Import/Export
@@ -104,8 +114,28 @@ TODO sync
 - Integrated all into `app/(tabs)/index.tsx` (single-page UI).
 
 Security & stability notes
+
 - JS syntax validation uses Function constructor for syntax-only check, no execution of app code paths.
 - Import validates versioned schema and enforces size limits; logs sanitized.
 
 TODO sync
+
 - Marked "Syntax error highlighting", "Code formatting (Prettier integration)" (basic formatter), and "Import/export project functionality" as completed.
+
+## 2025-08-12 - Batch 8: Autocomplete, File overflow, Reordering
+
+- Added `src/components/AutocompleteBar.tsx` with basic language-aware suggestions and snippet insertion into editor.
+- Enhanced `src/components/FileExplorer.tsx`:
+  - Uses `fileOrder` from store, adds "All files" overflow list with left/right reorder buttons.
+  - Web-only drag & drop support for reordering via native drag events.
+- Extended `src/store/demoStore.ts` with `fileOrder`, `reorderFile(from,to)`, and `replaceAllFiles()`; updated create/delete to maintain order.
+- Integrated AutocompleteBar into `app/(tabs)/index.tsx` and wired insertion.
+
+Security & stability notes
+
+- Drag & drop guarded to web platform; no external data processed.
+- Editor insertion operates on current buffer only.
+
+TODO sync
+
+- Marked "Multiple file tabs with overflow handling" and "Drag and drop file reordering" as completed.
